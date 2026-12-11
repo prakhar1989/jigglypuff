@@ -121,7 +121,7 @@ public struct SettingsView: View {
                 Toggle("Stream text live as you speak", isOn: $settings.enableLiveStreaming)
                     .toggleStyle(.switch)
                     .onChange(of: settings.enableLiveStreaming) { _, isLive in
-                        settings.selectedModel = isLive ? .gemini35TranscribeLive : .gemini35Transcribe
+                        settings.selectedModel = isLive ? .geminiTranscribeLive1 : .geminiTranscribe1
                     }
                 Toggle("Auto-insert transcript into focused app", isOn: $settings.autoInsertText)
                     .toggleStyle(.switch)
@@ -180,7 +180,7 @@ public struct SettingsView: View {
     }
 
     private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5"
     }
 
     private func migrateSelectionMetadataIfNeeded() {
@@ -258,7 +258,7 @@ public struct SettingsView: View {
                     }
                 }
                 .onChange(of: settings.selectedModel) { _, model in
-                    settings.enableLiveStreaming = (model == .gemini35TranscribeLive)
+                    settings.enableLiveStreaming = (model == .geminiTranscribeLive1)
                 }
             } header: {
                 Text("Transcription Model")

@@ -80,7 +80,7 @@ final class HistoryAndSettingsTests: XCTestCase {
         let item1 = TranscriptionItem(
             text: "First test transcription",
             duration: 3.2,
-            model: "Gemini 3.5 Transcribe",
+            model: "Gemini Transcribe 1",
             mode: "Smart Flow",
             targetAppName: "Notes"
         )
@@ -91,7 +91,7 @@ final class HistoryAndSettingsTests: XCTestCase {
         let item2 = TranscriptionItem(
             text: "Second test transcription",
             duration: 1.8,
-            model: "Gemini 3.5 Transcribe",
+            model: "Gemini Transcribe 1",
             mode: "Smart Flow",
             targetAppName: "Xcode"
         )

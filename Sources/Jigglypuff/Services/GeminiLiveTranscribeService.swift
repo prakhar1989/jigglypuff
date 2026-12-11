@@ -12,7 +12,7 @@ public enum LiveTranscriptEvent: Equatable, Sendable {
     case turnComplete
 }
 
-/// Manages a real-time bidirectional streaming transcription session with `gemini-3.5-transcribe-live`
+/// Manages a real-time bidirectional streaming transcription session with `gemini-transcribe-live-1`
 /// over the Gemini Live API (`BidiGenerateContent` WebSocket).
 public actor GeminiLiveTranscribeSession {
     private static let wsEndpoint = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
@@ -271,7 +271,7 @@ public actor GeminiLiveTranscribeSession {
 
     // MARK: - Pure Protocol Builders & Parsers (Testable)
 
-    /// Builds the `BidiGenerateContentSetup` payload for `gemini-3.5-transcribe-live`.
+    /// Builds the `BidiGenerateContentSetup` payload for `gemini-transcribe-live-1`.
     public static func buildSetupPayload(mode: DictationMode, customVocabulary: String?) -> [String: Any] {
         let modeString = (mode == .rawVerbatim) ? "VERBATIM" : "SMART"
         var transcriptionConfig: [String: Any] = [
@@ -286,7 +286,7 @@ public actor GeminiLiveTranscribeSession {
 
         return [
             "setup": [
-                "model": "models/\(TranscribeModel.gemini35TranscribeLive.rawValue)",
+                "model": "models/\(TranscribeModel.geminiTranscribeLive1.rawValue)",
                 "generationConfig": [
                     "responseModalities": ["TEXT"]
                 ],

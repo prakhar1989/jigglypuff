@@ -76,7 +76,7 @@ final class OnboardingTests: XCTestCase {
         let item1 = TranscriptionItem(
             text: "Preserved item",
             duration: 1.0,
-            model: "Gemini 3.5 Transcribe",
+            model: "Gemini Transcribe 1",
             mode: "Smart Flow"
         )
         history.add(item: item1)
@@ -87,7 +87,7 @@ final class OnboardingTests: XCTestCase {
         let item2 = TranscriptionItem(
             text: "Ignored item",
             duration: 1.0,
-            model: "Gemini 3.5 Transcribe",
+            model: "Gemini Transcribe 1",
             mode: "Smart Flow"
         )
         history.add(item: item2)

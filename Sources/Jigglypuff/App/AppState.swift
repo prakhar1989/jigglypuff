@@ -128,7 +128,7 @@ public final class AppState: ObservableObject, HotkeyManagerDelegate {
         self.streamingTextSession = nil
 
         let settings = SettingsStore.shared
-        let shouldStreamLive = settings.enableLiveStreaming || settings.selectedModel == .gemini35TranscribeLive
+        let shouldStreamLive = settings.enableLiveStreaming || settings.selectedModel == .geminiTranscribeLive1
 
         if shouldStreamLive,
            let apiKey = KeychainHelper.shared.getAPIKey()?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -245,7 +245,7 @@ public final class AppState: ObservableObject, HotkeyManagerDelegate {
                         let item = TranscriptionItem(
                             text: streamedText,
                             duration: recordedDuration,
-                            model: TranscribeModel.gemini35TranscribeLive.displayName,
+                            model: TranscribeModel.geminiTranscribeLive1.displayName,
                             mode: settings.selectedDictationMode.displayName,
                             targetAppName: self.activeAppName
                         )

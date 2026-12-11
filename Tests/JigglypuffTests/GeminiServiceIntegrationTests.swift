@@ -60,7 +60,7 @@ final class GeminiServiceIntegrationTests: XCTestCase {
         do {
             _ = try await GeminiTranscribeService.shared.transcribe(
                 audioData: emptyData,
-                model: .gemini35Transcribe,
+                model: .geminiTranscribe1,
                 mode: .smartFlow
             )
             XCTFail("Expected emptyAudio error to be thrown")
@@ -81,7 +81,7 @@ final class GeminiServiceIntegrationTests: XCTestCase {
         do {
             _ = try await GeminiTranscribeService.shared.transcribe(
                 audioData: hollowWAV,
-                model: .gemini35Transcribe,
+                model: .geminiTranscribe1,
                 mode: .smartFlow
             )
             XCTFail("Expected emptyAudio error for 44-byte WAV header without samples")
@@ -101,7 +101,7 @@ final class GeminiServiceIntegrationTests: XCTestCase {
         do {
             _ = try await service.transcribe(
                 audioData: dummyWAVData,
-                model: .gemini35Transcribe,
+                model: .geminiTranscribe1,
                 mode: .smartFlow
             )
             XCTFail("Expected missingAPIKey error to be thrown")
@@ -137,9 +137,9 @@ final class GeminiServiceIntegrationTests: XCTestCase {
         XCTAssertTrue(DictationMode.codeTech.defaultPrompt.contains("camelCase") || DictationMode.codeTech.defaultPrompt.contains("backticks"))
     }
 
-    // MARK: - Gemini 3.5 Transcribe Mode Schema Tests
+    // MARK: - Gemini Transcribe 1 Mode Schema & Migration Tests
 
-    func testGemini35TranscribeModeFormatting() {
+    func testGeminiTranscribe1ModeFormatting() {
         // Verify that modeType is correctly structured as an object ["type": modeType]
         let modes: [(DictationMode, String)] = [
             (.smartFlow, "smart"),
@@ -162,6 +162,15 @@ final class GeminiServiceIntegrationTests: XCTestCase {
         }
     }
 
+    func testLegacyPersistedModelMigration() {
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue("gemini-transcribe-1"), .geminiTranscribe1)
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue("gemini-transcribe-live-1"), .geminiTranscribeLive1)
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue("gemini-3.5-transcribe"), .geminiTranscribe1)
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue("gemini-3.5-transcribe-live"), .geminiTranscribeLive1)
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue(nil), .geminiTranscribeLive1)
+        XCTAssertEqual(TranscribeModel.fromPersistedRawValue("unknown-model"), .geminiTranscribeLive1)
+    }
+
     // MARK: - API Error Handling Tests
 
     func testAPIErrorSurfacesExactStatusCodeAndMessage() {
@@ -180,12 +189,13 @@ final class GeminiServiceIntegrationTests: XCTestCase {
 
     // MARK: - Multi-Schema Transcript Extraction Tests
 
-    func testGemini35TranscribeOutputTextParsing() async throws {
-        let expected = "Hello, this is transcribed using Gemini 3.5 Transcribe output_text."
+    func testGeminiTranscribe1OutputTextParsing() async throws {
+        let expected = "Hello, this is transcribed using Gemini Transcribe 1 output_text."
 
         URLProtocol.registerClass(MockURLProtocol.self)
         defer { URLProtocol.unregisterClass(MockURLProtocol.self) }
 
+        var capturedInteractionModel: String?
         MockURLProtocol.requestHandler = { request in
             if request.url?.absoluteString.contains("upload") == true {
                 // Step 1 or 2 of file upload
@@ -199,6 +209,21 @@ final class GeminiServiceIntegrationTests: XCTestCase {
                     return (response, data)
                 }
             } else if request.url?.absoluteString.contains("interactions") == true {
+                if let bodyData = request.httpBody ?? request.httpBodyStream.flatMap({ stream -> Data? in
+                    stream.open()
+                    defer { stream.close() }
+                    var data = Data()
+                    let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 4096)
+                    defer { buffer.deallocate() }
+                    while stream.hasBytesAvailable {
+                        let count = stream.read(buffer, maxLength: 4096)
+                        if count > 0 { data.append(buffer, count: count) } else { break }
+                    }
+                    return data
+                }),
+                   let bodyJSON = try? JSONSerialization.jsonObject(with: bodyData) as? [String: Any] {
+                    capturedInteractionModel = bodyJSON["model"] as? String
+                }
                 // Interactions API endpoint returning output_text
                 let interactionJSON: [String: Any] = [
                     "id": "interactions/abc",
@@ -216,10 +241,11 @@ final class GeminiServiceIntegrationTests: XCTestCase {
 
         let result = try await GeminiTranscribeService.shared.transcribe(
             audioData: dummyWAVData,
-            model: .gemini35Transcribe,
+            model: .geminiTranscribe1,
             mode: .smartFlow
         )
 
+        XCTAssertEqual(capturedInteractionModel, "gemini-transcribe-1")
         XCTAssertEqual(result, expected)
     }
 
@@ -303,7 +329,7 @@ final class GeminiServiceIntegrationTests: XCTestCase {
             XCTFail("Invalid setup payload structure")
             return
         }
-        XCTAssertEqual(model, "models/gemini-3.5-transcribe-live")
+        XCTAssertEqual(model, "models/gemini-transcribe-live-1")
         XCTAssertEqual(mode, "SMART")
         XCTAssertEqual(vocab, ["Jigglypuff", "AVAudioEngine", "Gemini"])
 

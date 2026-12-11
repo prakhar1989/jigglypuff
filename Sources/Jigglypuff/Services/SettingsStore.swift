@@ -31,26 +31,42 @@ public struct AudioInputDeviceSelection: Codable, Hashable, Sendable {
 
 /// Supported Gemini transcription models
 public enum TranscribeModel: String, CaseIterable, Identifiable, Codable, Sendable {
-    case gemini35Transcribe = "gemini-3.5-transcribe"
-    case gemini35TranscribeLive = "gemini-3.5-transcribe-live"
+    case geminiTranscribe1 = "gemini-transcribe-1"
+    case geminiTranscribeLive1 = "gemini-transcribe-live-1"
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
-        case .gemini35Transcribe:
-            return "Gemini 3.5 Transcribe (Batch)"
-        case .gemini35TranscribeLive:
-            return "Gemini 3.5 Transcribe Live (Streaming)"
+        case .geminiTranscribe1:
+            return "Gemini Transcribe 1 (Batch)"
+        case .geminiTranscribeLive1:
+            return "Gemini Transcribe Live 1 (Streaming)"
         }
     }
 
     public var description: String {
         switch self {
-        case .gemini35Transcribe:
+        case .geminiTranscribe1:
             return "Google's dedicated speech-to-text model with native smart self-correction, disfluency cleanup, and custom vocabulary support (Interactions API)."
-        case .gemini35TranscribeLive:
+        case .geminiTranscribeLive1:
             return "Real-time bidirectional speech-to-text streaming over the Gemini Live API WebSocket with word-by-word interim updates and smart self-correction."
+        }
+    }
+
+    /// Resolves current and legacy persisted model identifiers to a supported model.
+    public static func fromPersistedRawValue(_ rawValue: String?) -> TranscribeModel {
+        guard let rawValue else { return .geminiTranscribeLive1 }
+        if let model = TranscribeModel(rawValue: rawValue) {
+            return model
+        }
+        switch rawValue {
+        case "gemini-3.5-transcribe":
+            return .geminiTranscribe1
+        case "gemini-3.5-transcribe-live":
+            return .geminiTranscribeLive1
+        default:
+            return .geminiTranscribeLive1
         }
     }
 }
@@ -313,8 +329,12 @@ public final class SettingsStore: ObservableObject {
 
         self.apiKey = KeychainHelper.shared.getAPIKey() ?? ""
 
-        let modelRaw = UserDefaults.standard.string(forKey: "selectedModel") ?? TranscribeModel.gemini35TranscribeLive.rawValue
-        self.selectedModel = TranscribeModel(rawValue: modelRaw) ?? .gemini35TranscribeLive
+        let modelRaw = UserDefaults.standard.string(forKey: "selectedModel")
+        let resolvedModel = TranscribeModel.fromPersistedRawValue(modelRaw)
+        self.selectedModel = resolvedModel
+        if modelRaw != resolvedModel.rawValue {
+            UserDefaults.standard.set(resolvedModel.rawValue, forKey: "selectedModel")
+        }
 
         let modeRaw = shouldApplyRecommendedDefaults
             ? DictationMode.smartFlow.rawValue

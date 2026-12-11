@@ -72,7 +72,7 @@ public final class GeminiTranscribeService: Sendable {
                                                        customVocabulary: customVocabulary)
     }
 
-    // MARK: - Gemini 3.5 Transcribe (Interactions API)
+    // MARK: - Gemini Transcribe 1 (Interactions API)
 
     private func transcribeWithInteractionsAPI(audioData: Data,
                                                apiKey: String,
@@ -188,7 +188,7 @@ public final class GeminiTranscribeService: Sendable {
         }
 
         let requestBody: [String: Any] = [
-            "model": TranscribeModel.gemini35Transcribe.rawValue,
+            "model": TranscribeModel.geminiTranscribe1.rawValue,
             "input": [
                 [
                     "type": "audio",
@@ -240,7 +240,7 @@ public final class GeminiTranscribeService: Sendable {
 
     /// Recursively and resiliently extracts transcribed text from any Gemini REST schema.
     private func extractTranscript(from json: [String: Any]) -> String {
-        // 1. Direct output_text field (Gemini 3.5 Transcribe Interactions API standard)
+        // 1. Direct output_text field (Gemini Transcribe 1 Interactions API standard)
         if let outputText = json["output_text"] as? String, !outputText.isEmpty {
             return outputText.trimmingCharacters(in: .whitespacesAndNewlines)
         }

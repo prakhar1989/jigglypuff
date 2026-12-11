@@ -21,7 +21,7 @@ final class EndToEndSmokeTests: XCTestCase {
     func testFullDictationPipelineEndToEndSmokeTest() async throws {
         let appState = AppState.shared
         let settings = SettingsStore.shared
-        settings.selectedModel = .gemini35Transcribe
+        settings.selectedModel = .geminiTranscribe1
         settings.selectedDictationMode = .smartFlow
 
         let expectedTranscribedText = "This is an end-to-end smoke test transcription."
@@ -156,7 +156,7 @@ final class EndToEndSmokeTests: XCTestCase {
         do {
             _ = try await GeminiTranscribeService.shared.transcribe(
                 audioData: validWAV,
-                model: .gemini35Transcribe,
+                model: .geminiTranscribe1,
                 mode: .smartFlow
             )
             XCTFail("Expected API error")
